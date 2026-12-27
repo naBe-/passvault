@@ -1,0 +1,11 @@
+# passvault: plain-HTTP requests for @VAULT_HOST@ (Let's Encrypt HTTP-01 checks and the
+# redirect to https) go to the Pi over WireGuard. Add this server block next to your sites.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name @VAULT_HOST@;
+    location / {
+        proxy_pass http://@PI_WG_IP@:80;
+        proxy_set_header Host $host;
+    }
+}

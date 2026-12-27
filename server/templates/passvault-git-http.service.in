@@ -1,0 +1,17 @@
+[Unit]
+Description=passvault git smart HTTP backend (fcgiwrap + git-http-backend)
+Requires=passvault-git-http.socket
+
+[Service]
+ExecStart=/usr/sbin/fcgiwrap -c 4
+User=git
+Group=git
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=@GIT_ROOT@
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+
+[Install]
+Also=passvault-git-http.socket

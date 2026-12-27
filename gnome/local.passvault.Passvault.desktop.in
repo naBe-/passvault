@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Passvault
+Comment=Manage your GPG password store
+Exec=@EXEC@
+Icon=@ICON@
+Terminal=false
+Categories=Utility;Security;
+StartupNotify=true
+StartupWMClass=local.passvault.Passvault

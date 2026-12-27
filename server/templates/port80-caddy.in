@@ -1,0 +1,5 @@
+# passvault: plain-HTTP requests for @VAULT_HOST@ (Let's Encrypt HTTP-01 checks and the
+# redirect to https) go to the Pi over WireGuard. Add this block to your Caddyfile.
+http://@VAULT_HOST@ {
+	reverse_proxy http://@PI_WG_IP@:80
+}

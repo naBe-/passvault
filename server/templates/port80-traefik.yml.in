@@ -1,0 +1,14 @@
+# passvault: plain-HTTP requests for @VAULT_HOST@ (Let's Encrypt HTTP-01 checks and the
+# redirect to https) go to the Pi over WireGuard. Put this in a file-provider directory;
+# "web" must be your port-80 entry point.
+http:
+  routers:
+    passvault-port80:
+      rule: "Host(`@VAULT_HOST@`)"
+      entryPoints: [web]
+      service: passvault-pi-port80
+  services:
+    passvault-pi-port80:
+      loadBalancer:
+        servers:
+          - url: "http://@PI_WG_IP@:80"

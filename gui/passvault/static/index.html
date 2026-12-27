@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passvault</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="banner" class="banner" hidden>passvault stopped. Run <code>passvault-gui</code> to reopen.</div>
+
+<header class="topbar">
+  <img src="icon.svg" alt="" class="logo">
+  <h1>Passvault</h1>
+  <input id="search" type="search" placeholder="Search   /" autocomplete="off" spellcheck="false" aria-label="Search entries">
+  <button id="new-btn" type="button" class="suggested">+ New</button>
+  <button id="import-btn" type="button">Import…</button>
+  <button id="sync-btn" type="button">⟳ Sync</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Entries">
+    <ul id="tree" class="tree"></ul>
+  </nav>
+  <main class="main">
+    <section id="pane" class="pane">
+      <p class="empty">Select an entry, or create one with <b>+ New</b>.</p>
+    </section>
+    <section class="history">
+      <h2>History</h2>
+      <ol id="history"></ol>
+    </section>
+  </main>
+</div>
+
+<footer id="status" class="status" role="status"></footer>
+
+<dialog id="gen-dialog">
+  <form method="dialog" class="dialog">
+    <h2>Generate password</h2>
+    <label>Length <input id="gen-length" type="number" min="8" max="256" value="24"></label>
+    <label class="check"><input id="gen-symbols" type="checkbox" checked> Symbols</label>
+    <output id="gen-preview" class="mono"></output>
+    <div class="buttons">
+      <button type="button" id="gen-again">Regenerate</button>
+      <button type="button" class="cancel">Cancel</button>
+      <button value="use" class="suggested">Use</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="move-dialog">
+  <form method="dialog" class="dialog">
+    <h2>Move or rename</h2>
+    <label>New path <input id="move-path" type="text" spellcheck="false"></label>
+    <p id="move-error" class="error-text"></p>
+    <div class="buttons">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="move" class="suggested">Move</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog">
+  <form method="dialog" class="dialog">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p id="confirm-text"></p>
+    <div class="buttons">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" id="confirm-ok" class="destructive">OK</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

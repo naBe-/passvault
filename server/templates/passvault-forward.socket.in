@@ -1,0 +1,8 @@
+[Unit]
+Description=passvault: accept HTTPS for @VAULT_HOST@ on port @HTTPS_PORT@ (passed to the Pi untouched)
+
+[Socket]
+ListenStream=@HTTPS_PORT@
+
+[Install]
+WantedBy=sockets.target

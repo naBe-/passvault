@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""Launch the passvault GNOME app (system Python: PyGObject lives there)."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from passvault_gnome.app import main  # noqa: E402
+
+sys.exit(main())

@@ -1,0 +1,13 @@
+[Unit]
+Description=passvault: forward TCP @HTTPS_PORT@ to the Pi (@PI_WG_IP@:443) over WireGuard
+Requires=passvault-forward.socket
+After=passvault-forward.socket network-online.target
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --connections-max=64 @PI_WG_IP@:443
+DynamicUser=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes

@@ -1,0 +1,151 @@
+passvault: accept HTTPS git URLs with a custom port
+
+The server settings screen refused any https:// URL with a port and offered to
+strip it ("not supported"), though JGit handles https://host:8443/repo fine.
+passvault's sync remote listens on :8443 (the VPS's 443 belongs to other sites).
+Now only a scheme-less URL with a port (user@host:2222/repo) gets the ssh://
+quick-fix; URLs with a scheme are saved as typed. This also stops the old
+check from rewriting http://host:3000/repo into ssh://http://...
+
+Applied by scripts/build-android.sh to its build copy; the fork stays pristine.
+
+diff --git a/app/src/main/java/app/passwordstore/ui/git/config/GitServerConfigActivity.kt b/app/src/main/java/app/passwordstore/ui/git/config/GitServerConfigActivity.kt
+index 2a1d3eb..000bc5c 100644
+--- a/app/src/main/java/app/passwordstore/ui/git/config/GitServerConfigActivity.kt
++++ b/app/src/main/java/app/passwordstore/ui/git/config/GitServerConfigActivity.kt
+@@ -22,6 +22,7 @@ import app.passwordstore.ui.dialogs.BasicBottomSheet
+ import app.passwordstore.ui.git.base.BaseGitActivity
+ import app.passwordstore.util.extensions.snackbar
+ import app.passwordstore.util.extensions.viewBinding
++import app.passwordstore.util.git.GitUrls
+ import app.passwordstore.util.settings.AuthMode
+ import app.passwordstore.util.settings.GitSettings
+ import app.passwordstore.util.settings.Protocol
+@@ -103,29 +104,18 @@ class GitServerConfigActivity : BaseGitActivity() {
+       val newUrl = binding.serverUrl.text.toString().trim()
+       // If url is of type john_doe@example.org:12435/path/to/repo, then not adding `ssh://`
+       // in the beginning will cause the port to be seen as part of the path. Let users know
+-      // about it and offer a quickfix.
+-      if (newUrl.contains(PORT_REGEX)) {
+-        if (newUrl.startsWith("https://")) {
+-          BasicBottomSheet.Builder(this)
+-            .setTitleRes(R.string.https_scheme_with_port_title)
+-            .setMessageRes(R.string.https_scheme_with_port_message)
+-            .setPositiveButtonClickListener {
+-              binding.serverUrl.setText(newUrl.replace(PORT_REGEX, "/"))
+-            }
+-            .build()
+-            .show(supportFragmentManager, "SSH_SCHEME_WARNING")
+-          return@setOnClickListener
+-        } else if (!newUrl.startsWith("ssh://")) {
+-          BasicBottomSheet.Builder(this)
+-            .setTitleRes(R.string.ssh_scheme_needed_title)
+-            .setMessageRes(R.string.ssh_scheme_needed_message)
+-            .setPositiveButtonClickListener {
+-              @Suppress("SetTextI18n") binding.serverUrl.setText("ssh://$newUrl")
+-            }
+-            .build()
+-            .show(supportFragmentManager, "SSH_SCHEME_WARNING")
+-          return@setOnClickListener
+-        }
++      // about it and offer a quickfix. URLs with a scheme, HTTPS ones with a custom port
++      // included, carry their port correctly and are saved as typed.
++      if (GitUrls.needsSshScheme(newUrl)) {
++        BasicBottomSheet.Builder(this)
++          .setTitleRes(R.string.ssh_scheme_needed_title)
++          .setMessageRes(R.string.ssh_scheme_needed_message)
++          .setPositiveButtonClickListener {
++            @Suppress("SetTextI18n") binding.serverUrl.setText("ssh://$newUrl")
++          }
++          .build()
++          .show(supportFragmentManager, "SSH_SCHEME_WARNING")
++        return@setOnClickListener
+       }
+       if (newUrl.startsWith("git://")) {
+         BasicBottomSheet.Builder(this)
+@@ -293,8 +283,6 @@ class GitServerConfigActivity : BaseGitActivity() {
+ 
+   companion object {
+ 
+-    private val PORT_REGEX = ":[0-9]{1,5}/".toRegex()
+-
+     fun createCloneIntent(context: Context): Intent {
+       return Intent(context, GitServerConfigActivity::class.java).apply {
+         putExtra("cloning", true)
+diff --git a/app/src/main/java/app/passwordstore/util/git/GitUrls.kt b/app/src/main/java/app/passwordstore/util/git/GitUrls.kt
+new file mode 100644
+index 0000000..441d5d0
+--- /dev/null
++++ b/app/src/main/java/app/passwordstore/util/git/GitUrls.kt
+@@ -0,0 +1,20 @@
++/*
++ * Copyright © 2014-2024 The Android Password Store Authors. All Rights Reserved.
++ * SPDX-License-Identifier: GPL-3.0-only
++ */
++package app.passwordstore.util.git
++
++/** Checks on the git server URL typed into the server settings screen. */
++object GitUrls {
++
++  private val PORT_REGEX = ":[0-9]{1,5}/".toRegex()
++  private val SCHEME_REGEX = "^[A-Za-z][A-Za-z0-9+.-]*://".toRegex()
++
++  /**
++   * True for a URL without a scheme that has a port, such as `john_doe@example.org:12435/repo`:
++   * without `ssh://`, the port would be read as part of the path. A URL with a scheme
++   * (`https://host:8443/repo`, `ssh://host:2222/repo`) carries its port correctly.
++   */
++  fun needsSshScheme(url: String): Boolean =
++    !SCHEME_REGEX.containsMatchIn(url) && PORT_REGEX.containsMatchIn(url)
++}
+diff --git a/app/src/test/java/app/passwordstore/util/git/GitUrlsTest.kt b/app/src/test/java/app/passwordstore/util/git/GitUrlsTest.kt
+new file mode 100644
+index 0000000..c529de4
+--- /dev/null
++++ b/app/src/test/java/app/passwordstore/util/git/GitUrlsTest.kt
+@@ -0,0 +1,45 @@
++/*
++ * Copyright © 2014-2024 The Android Password Store Authors. All Rights Reserved.
++ * SPDX-License-Identifier: GPL-3.0-only
++ */
++package app.passwordstore.util.git
++
++import kotlin.test.Test
++import kotlin.test.assertEquals
++import kotlin.test.assertFalse
++import kotlin.test.assertTrue
++import org.eclipse.jgit.transport.URIish
++
++class GitUrlsTest {
++
++  @Test
++  fun httpsUrlWithPortIsAcceptedAsTyped() {
++    assertFalse(GitUrls.needsSshScheme("https://phone@vault.example.com:8443/password-store.git"))
++    assertFalse(GitUrls.needsSshScheme("http://git.example.com:3000/me/store.git"))
++  }
++
++  @Test
++  fun httpsPortReachesJgit() {
++    val uri = URIish("https://phone@vault.example.com:8443/password-store.git")
++    assertEquals("https", uri.scheme)
++    assertEquals("phone", uri.user)
++    assertEquals("vault.example.com", uri.host)
++    assertEquals(8443, uri.port)
++    assertEquals("/password-store.git", uri.path)
++  }
++
++  @Test
++  fun sshUrlWithSchemeAndPortNeedsNoFix() {
++    assertFalse(GitUrls.needsSshScheme("ssh://git@example.com:2222/srv/git/store.git"))
++  }
++
++  @Test
++  fun schemelessUrlWithPortNeedsSshScheme() {
++    assertTrue(GitUrls.needsSshScheme("john_doe@example.org:12435/path/to/repo"))
++  }
++
++  @Test
++  fun scpStyleUrlWithoutPortNeedsNoFix() {
++    assertFalse(GitUrls.needsSshScheme("git@github.com:owner/repo.git"))
++  }
++}

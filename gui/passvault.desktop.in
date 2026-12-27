@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Passvault Web
+Comment=Manage your GPG password store in the browser
+Exec=@EXEC@
+Icon=@ICON@
+Terminal=false
+Categories=Utility;Security;
+StartupNotify=false

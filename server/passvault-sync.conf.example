@@ -1,0 +1,13 @@
+# passvault sync server settings. Copy to passvault-sync.conf (or /etc/passvault-sync.conf)
+# and adjust. Used by install-pi.sh, wg-setup.sh, install-vps-forward.sh and vps-check.sh.
+
+VAULT_HOST=vault.vgorata.com       # DNS name pointing at the VPS
+HTTPS_PORT=8443                    # public port on the VPS, forwarded raw to the Pi's 443
+WG_NET=10.77.0.0/24                # WireGuard tunnel network
+VPS_WG_IP=10.77.0.1
+PI_WG_IP=10.77.0.2
+WG_PORT=51820                      # UDP port on the VPS
+VPS_PUBLIC=vgorata.com             # the VPS public DNS name or IP (the Pi dials it)
+REPO=password-store.git
+GIT_ROOT=/srv/git
+ACME_EMAIL=                        # optional: Let's Encrypt expiry notices

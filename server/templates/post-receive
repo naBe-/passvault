@@ -1,0 +1,11 @@
+#!/bin/sh
+# passvault: the bare repo starts with HEAD -> main, but a store may use another
+# branch (pass git init makes "master"). Until HEAD names an existing branch, point
+# it at the first branch pushed, so plain clones (the phone app) check out the vault.
+git rev-parse -q --verify HEAD >/dev/null && exit 0
+while read -r old new ref; do
+  case "$ref" in
+    refs/heads/*) git symbolic-ref HEAD "$ref"; exit 0 ;;
+  esac
+done
+exit 0

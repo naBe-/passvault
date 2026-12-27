@@ -1,0 +1,16 @@
+# passvault sync remote (written by install-pi.sh; re-run it instead of editing).
+# Port 80: Let's Encrypt HTTP-01 checks (certbot's webroot) and a redirect to https.
+# Nothing else is served over plain HTTP, so credentials never travel unencrypted.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name @VAULT_HOST@;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root @WEBROOT@;
+        default_type text/plain;
+    }
+    location / {
+        return 308 https://@VAULT_HOST@:@HTTPS_PORT@$request_uri;
+    }
+}

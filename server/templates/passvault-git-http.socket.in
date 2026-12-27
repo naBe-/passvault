@@ -1,0 +1,11 @@
+[Unit]
+Description=passvault git smart HTTP backend socket
+
+[Socket]
+ListenStream=/run/passvault-git-http.sock
+SocketUser=git
+SocketGroup=@WEB_GROUP@
+SocketMode=0660
+
+[Install]
+WantedBy=sockets.target
